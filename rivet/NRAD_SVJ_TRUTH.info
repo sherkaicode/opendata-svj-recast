@@ -1,0 +1,22 @@
+Name: NRAD_SVJ_TRUTH
+Year: 2026
+Summary: Truth-level objects per event (JSON lines) for detector-response smearing
+Experiment: ATLAS
+Collider: LHC
+Status: UNVALIDATED
+Authors:
+ - NRAD final project
+Description:
+  'Writes the truth objects of every event to a JSON-lines file: R=0.4 jets with
+  flavour labels, soft-drop groomed R=1.0 jets with N-subjettiness (WTA axes), the
+  invisible momentum (neutrinos and dark-sector particles), the unclustered visible
+  momentum, and prompt dressed leptons and hadronic taus. The definitions follow the
+  ATLAS truth containers of the PHYSLITE Open Data (AntiKt4TruthDressedWZJets,
+  AntiKt10TruthSoftDropBeta100Zcut10Jets, MET_Truth), so that a detector response
+  measured on the Open Data simulation can be applied. No histograms are booked.'
+Beams: [p+, p+]
+Energies: [13000]
+Options:
+ - OUT=*
+ - MINMET=*
+ - MINJET=*
