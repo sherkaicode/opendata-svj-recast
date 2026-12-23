@@ -1,0 +1,4 @@
+#!/bin/bash
+# ./run model.hepmc [...] [options]: see ./run --help and README.md. PYTHON=/path/to/python3 selects the interpreter.
+HERE=$(cd "$(dirname "$0")" && pwd)
+exec "${PYTHON:-python3}" "$HERE/lib/run.py" "$@"
