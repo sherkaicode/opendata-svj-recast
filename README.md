@@ -2,7 +2,7 @@
 
 This package tests any BSM model against the analysis of
 
-> F. L. T. Jumawan and M. M. Flores, *Learned background extrapolation and anomaly detection in a real search:
+> F. L. T. Jumawan and M. M. Flores, *Background extrapolation and anomaly detection:
 > non-resonant semi-visible jets in ATLAS Open Data*
 
 It uses ATLAS Open Data from 2015 and 2016 (√s = 13 TeV, 36.1 fb⁻¹) and the event selection of the ATLAS
@@ -28,6 +28,10 @@ From this you get the 95% CL upper limit on the signal strength for each backgro
   run `PYTHON=/path/to/python3 ./build` and `PYTHON=... ./run`.
 - **Memory and disk:** about 1.6 GB of memory and 400 MB of disk. Most of both is the lookup response,
   `data/response.npz` (257 MB), and the CWoLa classifiers, `data/cwola_<template>.npz` (35 MB each).
+  In the GitHub repository the response is stored as a tar split into three parts,
+  `data/response.tar.part00` to `part02`, because GitHub accepts files only up to 100 MB. The first `./build`
+  joins and unpacks them into `data/response.npz` (another 257 MB of disk) and checks it against
+  `data/response.npz.sha256`.
 - **Time:** about a minute per model of 60 000 events after Rivet (the smearing takes most of it). `./run` uses
   4 BLAS threads unless `OPENBLAS_NUM_THREADS` is set, because the many small matrix products of CWoLa get slower
   with more threads.
@@ -35,9 +39,10 @@ From this you get the 95% CL upper limit on the signal strength for each backgro
 ## Steps
 
 ```bash
-tar xf bsm_analysis.tar
+tar xf bsm_analysis.tar                     # or: git clone https://github.com/sherkaicode/opendata-svj-recast bsm_analysis
 cd bsm_analysis
-./build                                     # compiles rivet/NRAD_SVJ_TRUTH.cc, checks Python and the data files
+./build                                     # unpacks data/response.npz if needed, compiles rivet/NRAD_SVJ_TRUTH.cc,
+                                            # checks Python and the data files
 ./run mymodel.hepmc                         # one model; several files of the same model can be given
 ./run mymodel_*.hepmc.gz --name mymodel --xsec 0.25 -reweight --raw
 ```
