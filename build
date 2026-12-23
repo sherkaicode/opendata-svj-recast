@@ -1,0 +1,69 @@
+#!/bin/bash
+# ./build: unpack the detector response, compile the Rivet routine NRAD_SVJ_TRUTH and check the Python modules of ./run.
+# Needs a working Rivet installation (rivet-build on the PATH, e.g. after sourcing an LCG view or rivetenv.sh).
+# PYTHON=/path/to/python3 ./build checks that interpreter instead of python3 (./run uses the same variable).
+HERE=$(cd "$(dirname "$0")" && pwd)
+PY=${PYTHON:-python3}
+ok=1
+# The lookup response (257 MB) is stored as a tar split into parts below GitHub's 100 MB file limit.
+# The first ./build joins and unpacks them into data/response.npz; its SHA-256 is checked below.
+if [ ! -f "$HERE/data/response.npz" ]; then
+  if [ -f "$HERE/data/response.tar.part00" ]; then
+    echo "unpacking data/response.npz from data/response.tar.part* ..."
+    if cat "$HERE"/data/response.tar.part* | tar -xf - -C "$HERE/data"; then
+      echo "unpacked data/response.npz"
+    else
+      echo "ERROR: could not unpack data/response.tar.part*"
+      rm -f "$HERE/data/response.npz"
+      ok=0
+    fi
+  else
+    echo "ERROR: data/response.npz and data/response.tar.part* are both missing"
+    ok=0
+  fi
+fi
+if command -v rivet-build > /dev/null; then
+  echo "Rivet: $(rivet --version 2>&1 | head -1)"
+  (cd "$HERE/rivet" && rivet-build RivetNRAD_SVJ_TRUTH.so NRAD_SVJ_TRUTH.cc) \
+    && echo "built rivet/RivetNRAD_SVJ_TRUTH.so" || { echo "ERROR: rivet-build failed"; ok=0; }
+else
+  echo "ERROR: rivet-build not found: set up Rivet first (./run can still analyse existing Rivet outputs)"
+  ok=0
+fi
+if "$PY" -c "import numpy, scipy, sys; assert sys.version_info >= (3, 8); print('Python', sys.version.split()[0], 'numpy', numpy.__version__, 'scipy', scipy.__version__)"; then
+  "$PY" - "$HERE" <<'PYEOF' || ok=0
+import sys, json, numpy as np
+from pathlib import Path
+h = Path(sys.argv[1])
+for f in ("analysis.json", "detectors.npz", "cwola_Nominal.npz", "cwola_Reweight.npz", "cwola_Generate.npz",
+          "background_scores.npz", "response.npz", "functions.json"):
+    p = h / "data" / f
+    if not p.exists():
+        sys.exit(f"ERROR: data/{f} missing")
+sf = h / "data" / "response.npz.sha256"
+if sf.exists():
+    import hashlib
+    sha = hashlib.sha256()
+    with open(h / "data" / "response.npz", "rb") as fh:
+        for b in iter(lambda: fh.read(1 << 20), b""):
+            sha.update(b)
+    if sha.hexdigest() != sf.read_text().split()[0]:
+        sys.exit("ERROR: data/response.npz does not match data/response.npz.sha256: delete it and run ./build again")
+    print("data/response.npz SHA-256 OK")
+sys.path.insert(0, str(h / "lib"))
+from nrad_bsm.detectors import load_cwola, load_detectors, scale
+A = json.loads((h / "data" / "analysis.json").read_text())
+d = load_detectors(h / "data" / "detectors.npz", A)
+x = np.zeros((2, len(A["features"])), np.float32)
+c = np.zeros((2, len(A["context"])), np.float32)
+cw = load_cwola(h / "data", A)
+print("data files OK; detectors:", ", ".join(f"{k} ({len(v.members)} network(s))" for k, v in d.items()),
+      "score check", [round(float(v.score(x, c)[0]), 4) for v in d.values()])
+print("CWoLa:", ", ".join(f"{t} ({v.R} x {v.K} x {v.M} networks)" for t, v in cw.items()),
+      "score check", [round(float(v.score(x)[0]), 4) for v in cw.values()])
+PYEOF
+else
+  echo "ERROR: $PY with numpy and scipy is needed (set PYTHON=/path/to/python3)"
+  ok=0
+fi
+[ $ok -eq 1 ] && echo "build OK" || { echo "build incomplete"; exit 1; }
