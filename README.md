@@ -42,8 +42,8 @@ To use another Python: `PYTHON=/path/to/python3 ./build`, and the same for `./ru
 | `--xsec PB` | cross section in pb |
 | `-reweight`, `-generate`, `-nominal` | background templates to use (default: all three) |
 | `--detectors LIST` | anomaly detectors to use (default `ae,wnae,cwola`) |
-| `--compare-smearing` | repeat with a second detector simulation and report how much the limits change |
-| `--functions` | use only the second detector simulation |
+| `--compare-smearing` | run both detector simulations (see below) and report how much the limits change |
+| `--functions` | use the alternative detector simulation instead of the one of the paper |
 | `--raw` | also save the simulated events as CSV files |
 | `--nevents N` | read at most N events per file |
 
@@ -55,6 +55,18 @@ To use another Python: `PYTHON=/path/to/python3 ./build`, and the same for `./ru
 
 To repeat a run without Rivet, for example with other options, give its Rivet output as input:
 `./run results/mymodel/rivet --name mymodel2`.
+
+## Detector simulation
+
+Your events are not passed through the full ATLAS detector simulation. The tool has two fast replacements, both
+derived from the ATLAS Open Data simulation:
+
+| method | how it works | when it is used |
+|---|---|---|
+| **Lookup** | each true jet is replaced by the reconstructed version of a similar simulated jet | **default; used for all results of the paper** |
+| **Functions** | each true jet is changed with fitted formulas for the detector response | only with `--functions` or `--compare-smearing`, as a cross-check |
+
+Use the default to compare with the paper.
 
 ## Reading the result
 
@@ -103,9 +115,10 @@ The most common warnings:
 
 ## Limitations
 
-- **Signals similar to the background.** Limits can then depend strongly on the detector simulation. For the
-  semi-visible-jet models of the paper with a 1 TeV mediator, the two simulations give autoencoder limits that differ
-  by up to a factor of about 100.
+- **Signals similar to the background.** Their limits can depend strongly on the detector simulation. The paper uses
+  the lookup method. For its semi-visible-jet models with a 1 TeV mediator, the alternative method (functions) gives
+  autoencoder limits that are stronger, by up to a factor of about 100. All models excluded in the paper are also
+  excluded with the alternative method.
 - **No systematic uncertainties of the signal** are included.
 - **CWoLa is not retrained** with your signal, so its limit is conservative.
 - **Not simulated:** photons, displaced objects and long-lived particles.

@@ -119,7 +119,7 @@ def run_checks(res, A, smearing):
     th = A["checks"]
     S, S_raw = res["S"], res["n_sr_raw"]
     if smearing == "functions":
-        C.add("INFO", "smearing", "smearing functions (the cross-check of the analysis note, Appendix D); the "
+        C.add("INFO", "smearing", "smearing functions (a cross-check of the detector response); the "
               "paper's results use the lookup smearing (default)")
     # ---- events at all
     if S_raw == 0 or S <= 0:
@@ -205,7 +205,7 @@ def run_checks(res, A, smearing):
     if aucs and max(abs(a - 0.5) for a in aucs) < th["auc_fragile"]:
         C.add("WARNING", "fragile", f"the anomaly scores hardly separate this model from the background "
               f"(AUC {min(aucs):.3f}-{max(aucs):.3f}): a limit rests on percent-level differences in the score "
-              "shape and depends on the detector modelling (the paper's 1 TeV points changed by up to a factor 30 "
+              "shape and depends on the detector modelling (the paper's 1 TeV points changed by up to a factor 100 "
               "between the two smearings); compare with --functions or --compare-smearing")
     else:
         # the score that sets a template's limit keeps hardly more signal than background at its working point
@@ -223,7 +223,7 @@ def run_checks(res, A, smearing):
                   + "; ".join(weak) + f". With S = {res['S']:.4g} against {A['n_sr_data']} data events in the SR, "
                   "the data-driven normalization absorbs most of the signal and a few-percent difference of the "
                   "score distributions decides; it depends on the detector modelling (the paper's 1 TeV points "
-                  "changed by up to a factor 30 between the two smearings); compare with --compare-smearing")
+                  "changed by up to a factor 100 between the two smearings); compare with --compare-smearing")
     if all(v.get("limit") is None for v in res["detectors"].values()):
         C.add("WARNING", "no_limit", "no working point of any score has more signal than the data-driven "
               "normalisation absorbs: the analysis sets no limit on this model")

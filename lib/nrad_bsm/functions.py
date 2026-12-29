@@ -1,5 +1,4 @@
-# Copied unchanged (below this header) from final_project/signal/functions.py, the smearing functions of the
-# analysis note (Appendix D). Only FunctionResponse is used by the package; the derive* functions built
+# Copied unchanged (below this header) from final_project/signal/functions.py, the smearing functions. Only FunctionResponse is used by the package; the derive* functions built
 # data/functions.json from the lookup pools and are kept for reference.
 """Smearing functions: a parametric detector response derived from the Open Data simulation.
 
